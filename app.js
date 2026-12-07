@@ -43,7 +43,8 @@
     quizProgress: document.querySelector('#quizProgress'),
     quizScore: document.querySelector('#quizScore'),
     quizFeedback: document.querySelector('#quizFeedback'),
-    checkAnswerButton: document.querySelector('#checkAnswerButton'),
+    quizPreviousButton: document.querySelector('#quizPreviousButton'),
+    quizSubmitButton: document.querySelector('#quizSubmitButton'),
     quizNextButton: document.querySelector('#quizNextButton'),
     retakeQuizButton: document.querySelector('#retakeQuizButton'),
     progressRow: document.querySelector('#progressRow'),
@@ -65,6 +66,7 @@
   let page = decks.some((deck) => deck.cards.length) ? 'flashcards' : 'create';
   let isFlipped = false;
   let quizQuestions = [];
+  let quizQuestionStates = [];
   let quizIndex = 0;
   let quizScore = 0;
   let quizChoices = [];
@@ -122,6 +124,7 @@
   function render() {
     const deck = activeDeck();
     if (!deck) return;
+    document.body.classList.toggle('quiz-active', page === 'quiz');
     els.deckTitle.value = deck.title;
     els.topDeckName.textContent = deck.title;
     els.cardCount.textContent = `${deck.cards.length} ${deck.cards.length === 1 ? 'card' : 'cards'}`;
@@ -231,6 +234,7 @@
   function startQuiz() {
     page = 'quiz';
     quizQuestions = shuffle(activeDeck().cards.map((card) => card.id));
+    quizQuestionStates = [];
     quizIndex = 0; quizScore = 0; quizResolved = false; quizFinished = false;
     quizWasCorrect = false;
     quizSelection = null; quizAnswerText = ''; quizChoices = [];
@@ -240,9 +244,20 @@
 
   function prepareQuizQuestion() {
     quizSelection = null; quizAnswerText = ''; quizResolved = false; quizChoices = [];
+    quizWasCorrect = false;
     const cardId = quizQuestions[quizIndex];
     const card = activeDeck().cards.find((item) => item.id === cardId);
     if (!card) { quizUsesText = true; return; }
+    const savedState = quizQuestionStates[quizIndex];
+    if (savedState) {
+      quizChoices = savedState.choices;
+      quizUsesText = savedState.usesText;
+      quizSelection = savedState.selection;
+      quizAnswerText = savedState.answerText;
+      quizResolved = savedState.resolved;
+      quizWasCorrect = savedState.correct;
+      return;
+    }
     const correct = card.back;
     const correctNormalized = normalizeAnswer(correct);
     const distractors = [...new Set(activeDeck().cards
@@ -250,17 +265,26 @@
       .map((item) => item.back))];
     if (!distractors.length) {
       quizUsesText = true;
-      return;
+    } else {
+      quizUsesText = false;
+      quizChoices = shuffle([{ text: correct, correct: true }, ...shuffle(distractors).slice(0, 3).map((text) => ({ text, correct: false }))]);
     }
-    quizUsesText = false;
-    quizChoices = shuffle([{ text: correct, correct: true }, ...shuffle(distractors).slice(0, 3).map((text) => ({ text, correct: false }))]);
+    quizQuestionStates[quizIndex] = {
+      choices: quizChoices,
+      usesText: quizUsesText,
+      selection: null,
+      answerText: '',
+      resolved: false,
+      correct: false,
+    };
   }
 
   function renderQuiz() {
     const total = quizQuestions.length;
     els.quizOptions.replaceChildren();
     els.quizFeedback.hidden = true;
-    els.checkAnswerButton.hidden = quizFinished || !total;
+    els.quizPreviousButton.hidden = quizIndex === 0 || !total;
+    els.quizSubmitButton.hidden = true;
     els.quizNextButton.hidden = true;
     els.retakeQuizButton.hidden = !quizFinished;
     els.quizQuestion.hidden = false;
@@ -271,7 +295,7 @@
       els.quizScore.textContent = '0 correct';
       els.quizQuestion.textContent = 'Add at least one card to this set to start a quiz.';
       els.quizOptions.hidden = true;
-      els.checkAnswerButton.hidden = true;
+      els.quizPreviousButton.hidden = true;
       return;
     }
 
@@ -281,7 +305,6 @@
       els.quizScore.textContent = `${quizScore} / ${total} correct`;
       els.quizQuestion.textContent = percent === 100 ? 'Excellent recall.' : percent >= 70 ? 'Nice work. Keep going on the tricky ones.' : 'Good practice. A review round will help these stick.';
       els.quizOptions.hidden = true;
-      els.checkAnswerButton.hidden = true;
       return;
     }
 
@@ -296,9 +319,13 @@
       input.className = 'typed-answer'; input.type = 'text'; input.id = 'typedQuizAnswer';
       input.placeholder = 'Type your answer'; input.autocomplete = 'off'; input.value = quizAnswerText;
       input.disabled = quizResolved;
-      input.addEventListener('input', () => { quizAnswerText = input.value; });
+      input.addEventListener('input', () => {
+        quizAnswerText = input.value;
+        quizQuestionStates[quizIndex].answerText = quizAnswerText;
+      });
       input.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !quizResolved) checkQuizAnswer(); });
       els.quizOptions.append(input);
+      els.quizSubmitButton.hidden = quizResolved;
     } else {
       quizChoices.forEach((choice, index) => {
         const button = document.createElement('button');
@@ -310,7 +337,11 @@
           if (choice.correct) button.classList.add('correct');
           if (quizSelection === index && !choice.correct) button.classList.add('incorrect');
         }
-        button.addEventListener('click', () => { if (!quizResolved) { quizSelection = index; renderQuiz(); } });
+        button.addEventListener('click', () => {
+          if (quizResolved) return;
+          quizSelection = index;
+          checkQuizAnswer();
+        });
         els.quizOptions.append(button);
       });
     }
@@ -319,7 +350,6 @@
       els.quizFeedback.hidden = false;
       els.quizFeedback.className = `quiz-feedback ${quizWasCorrect ? 'correct-feedback' : 'incorrect-feedback'}`;
       els.quizFeedback.textContent = quizWasCorrect ? 'Correct. Nice recall.' : `Not quite. Answer: ${current.back}`;
-      els.checkAnswerButton.hidden = true;
       els.quizNextButton.hidden = false;
       els.quizNextButton.textContent = quizIndex + 1 === total ? 'See results' : 'Next question →';
     }
@@ -342,6 +372,12 @@
     quizWasCorrect = correct;
     quizResolved = true;
     if (correct) quizScore += 1;
+    const state = quizQuestionStates[quizIndex];
+    state.selection = quizSelection;
+    state.answerText = quizAnswerText;
+    state.resolved = true;
+    state.correct = correct;
+    playQuizSound(correct);
     card.status = correct ? 'know' : 'again';
     activeDeck().updatedAt = Date.now();
     save();
@@ -357,6 +393,43 @@
       prepareQuizQuestion();
     }
     renderQuiz();
+  }
+
+  function previousQuizQuestion() {
+    if (quizIndex <= 0) return;
+    quizIndex -= 1;
+    quizFinished = false;
+    prepareQuizQuestion();
+    renderQuiz();
+  }
+
+  let quizAudioContext;
+
+  function playQuizSound(correct) {
+    const AudioContextType = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextType) return;
+    try {
+      quizAudioContext ||= new AudioContextType();
+      if (quizAudioContext.state === 'suspended') quizAudioContext.resume().catch(() => {});
+      const start = quizAudioContext.currentTime;
+      const notes = correct ? [659.25, 783.99] : [440, 369.99];
+      notes.forEach((frequency, index) => {
+        const at = start + index * 0.09;
+        const oscillator = quizAudioContext.createOscillator();
+        const gain = quizAudioContext.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, at);
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(0.035, at + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+        oscillator.connect(gain);
+        gain.connect(quizAudioContext.destination);
+        oscillator.start(at);
+        oscillator.stop(at + 0.17);
+      });
+    } catch {
+      // Keep quiz feedback working if audio is unavailable or blocked.
+    }
   }
 
   function move(delta) {
@@ -520,7 +593,8 @@
   els.tabs.forEach((tab) => tab.addEventListener('click', () => {
     mode = tab.dataset.mode; cardIndex = 0; isFlipped = false; render();
   }));
-  els.checkAnswerButton.addEventListener('click', checkQuizAnswer);
+  els.quizPreviousButton.addEventListener('click', previousQuizQuestion);
+  els.quizSubmitButton.addEventListener('click', checkQuizAnswer);
   els.quizNextButton.addEventListener('click', nextQuizQuestion);
   els.retakeQuizButton.addEventListener('click', startQuiz);
   els.deckTitle.addEventListener('input', () => {
@@ -544,6 +618,11 @@
     else setStatus('Looking for a tab, |, ::, or Q: / A: pair.', true);
   });
   document.addEventListener('keydown', (event) => {
+    const inTextEntry = event.target instanceof HTMLElement && event.target.closest('textarea, input');
+    if (page === 'quiz' && !inTextEntry) {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); previousQuizQuestion(); return; }
+      if (event.key === 'ArrowRight') { event.preventDefault(); nextQuizQuestion(); return; }
+    }
     if (event.target instanceof HTMLElement && event.target.closest('textarea, input, button')) return;
     if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
     else if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }

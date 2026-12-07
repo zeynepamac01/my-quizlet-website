@@ -35,7 +35,7 @@ The app accepts pasted text, including tab-separated cards copied from a flashca
 - Use left/right arrows to move between cards.
 - Press `1` for Review again and `2` for Know it.
 - Select **Review again** to focus on cards marked for another pass.
-- Select **Quiz** for a shuffled quiz. Sets with distinct answers use multiple choice; sets without distractors use typed answers. Responses update review status, and the final screen shows your score.
+- Select **Quiz** for a centered, readable quiz page. Multiple-choice answers are checked immediately and a quiet, different tone plays for correct and incorrect answers. Use left/right arrows to move between answered questions. Sets without distinct answers use typed answers; press Enter or select **Submit answer**. Responses update review status, and the final screen shows your score.
 - Use the export button to download the active set as a `.tsv` file.
 
 No third-party service or network connection is needed for the app's features. The optional font download only affects typography; system fonts are used if unavailable.
