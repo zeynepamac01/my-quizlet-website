@@ -209,3 +209,124 @@ kbd { margin-left: 5px; padding: 2px 4px; border: 1px solid rgba(125, 137, 128, 
   .keyboard-note { flex-wrap: wrap; }
   .page-footer span:first-child { font-size: 9px; }
 }
+
+/* High contrast dark theme */
+:root {
+  color-scheme: dark;
+  --ink: #f2f5f8;
+  --muted: #c0cad4;
+  --soft: #9ba8b5;
+  --paper: #0d1117;
+  --panel: #171e27;
+  --line: #354252;
+  --green: #58d6b8;
+  --green-dark: #25b99a;
+  --green-pale: #153b37;
+  --peach: #ffc09e;
+  --coral: #ff9b72;
+  --shadow: 0 16px 42px rgba(0, 0, 0, .28);
+}
+body { color: var(--ink); background: var(--paper); }
+.sidebar { background: #121820; border-color: #293442; }
+.brand, .deck-title-input, .panel-heading h2, .empty-state h3,
+.quiz-question, .card-content { color: #f2f5f8; }
+.brand-mark, .brand-mark span:last-child { background: #183a36; }
+.side-label, .welcome-copy, .date-chip, .deck-meta, .breadcrumb,
+.panel-heading p, .field-label-row label, .format-hint, #parseStatus,
+.quiz-topline, .card-topline, .card-bottomline, .progress-row,
+.keyboard-note, .page-footer { color: #b3bfcb; }
+.sidebar-bottom, .topbar, .deck-heading, .page-footer { border-color: #354252; }
+.local-note, .deck-item { color: #d0d9e2; }
+.sidebar-caption, .deck-count, .deck-item-count { color: #9ba8b5; }
+.deck-item:hover, .quiet-button:hover { background: #273342; color: #f2f5f8; }
+.deck-item.active { background: #173b36; color: #7ce5cd; }
+.deck-item-count { color: #c0cad4; }
+.topbar { background: #0d1117; }
+.breadcrumb strong { color: #e3eaf1; }
+.crumb-slash { color: #657384; }
+.icon-button, .round-button, .review-button, .quiz-option,
+.typed-answer, .flashcard, .quiz-question { background: #1b2430; border-color: #3b4a5b; }
+.icon-button, .round-button { color: #d6e0e9; }
+.icon-button:hover, .round-button:hover { color: #74e1c8; border-color: #58bfa8; background: #202f3b; }
+.avatar { background: #a85f43; color: #fff; }
+.eyebrow { color: #b6c6c0; }
+.eyebrow-line { background: #58d6b8; }
+h1 { color: #f5f7fa; }
+h1 em { color: #65dfc2; }
+.date-chip { border-color: #354252; background: #171e27; }
+.deck-icon { color: #6ee2c7; background: #173b36; }
+.deck-title-input:focus { box-shadow: 0 1px 0 #58d6b8; }
+.meta-dot { background: #718092; }
+.quiet-button { color: #c0cad4; }
+.danger-button:hover { color: #ffab97; background: #422a2b; }
+.panel { background: var(--panel); border-color: #354252; box-shadow: var(--shadow); }
+.step-number { color: #8ca0b1; }
+.field-label-row label { color: #c0cad4; }
+.text-button { color: #6ee2c7; }
+.text-button:hover { color: #9cf4df; }
+textarea { color: #f2f5f8; background: #10161e; border-color: #435266; }
+textarea::placeholder { color: #9aa8b7; }
+textarea:focus, .typed-answer:focus { border-color: #58d6b8; box-shadow: 0 0 0 3px rgba(88, 214, 184, .18); background: #111a22; }
+.format-hint, #parseStatus { color: #b7c3ce; }
+.hint-icon { border-color: #738497; color: #d9e2eb; }
+code { color: #a5f0dc; background: #203a39; }
+.import-footer, .study-tabs { border-color: #354252; }
+.primary-button { color: #081512; background: #58d6b8; }
+.primary-button:hover { color: #06110f; background: #8ae9d4; }
+.primary-button span { color: #174a3f; }
+.example-toggle { color: #d0d9e2; background: #202b36; }
+.study-tab { color: #b6c2ce; }
+.study-tab.active { color: #7ce5cd; }
+.study-tab.active::after { background: #58d6b8; }
+.review-count { color: #e0e8ef; background: #2a3745; }
+.quiz-question { border-color: #435266; border-left-color: #58d6b8; }
+.quiz-option { color: #e0e7ee; }
+.quiz-option:hover:not(:disabled) { border-color: #58bfa8; background: #23313d; }
+.quiz-option.selected { border-color: #58d6b8; color: #a5f0dc; background: #183b37; box-shadow: 0 0 0 2px rgba(88, 214, 184, .15); }
+.quiz-option.correct { border-color: #54c995; color: #a3f1c7; background: #173a2f; }
+.quiz-option.incorrect { border-color: #e68175; color: #ffb1a6; background: #402626; }
+.typed-answer { color: #f2f5f8; }
+.typed-answer::placeholder { color: #9aa8b7; }
+.typed-answer:disabled { color: #bac5cf; background: #202a35; }
+.quiz-feedback { color: #d4dee7; background: #26313d; }
+.quiz-feedback.correct-feedback { color: #a3f1c7; background: #173a2f; }
+.quiz-feedback.incorrect-feedback { color: #ffb1a6; background: #402626; }
+.flashcard { box-shadow: 0 12px 28px rgba(0, 0, 0, .23); }
+.flashcard::before { background: #58d6b8; }
+.flashcard:hover { border-color: #58bfa8; }
+.flashcard.flipped { background: #192c2d; border-color: #347f70; }
+.flashcard.flipped .card-topline { color: #88e8d0; }
+.card-topline, .card-bottomline { color: #b0bdc9; }
+.flip-glyph { color: #72ddc3; }
+.empty-state { color: #c0cad4; }
+.empty-state p { color: #b0bdc9; }
+.empty-illustration span { border-color: #58bfa8; background: #19312f; }
+.empty-illustration span:last-child { background: #202a35; }
+.progress-track { background: #334252; }
+.progress-track span { background: #58d6b8; }
+.review-button { color: #ffd0b5; }
+.review-button:hover { border-color: #cb8e70; background: #342922; }
+.review-button > span { color: #ffad85; }
+.know-button { border-color: #39a88e; color: #081512; background: #43c4a5; }
+.know-button:hover { background: #72e0c5; }
+kbd, .keycap { border-color: #465566; color: #d1dbe4; background: #202a35; }
+.know-button kbd { color: #dcfff5; border-color: rgba(0, 0, 0, .2); background: rgba(0, 0, 0, .12); }
+.page-footer { color: #aebac7; }
+.footer-period { color: #ff9b72; }
+.toast { border-color: #37695c; color: #bbf3e3; background: #17352f; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.view-switcher { display: flex; align-items: center; gap: 5px; padding: 4px; border: 1px solid #354252; border-radius: 10px; background: #171e27; }
+.view-button { padding: 7px 11px; border: 0; border-radius: 7px; color: #c0cad4; background: transparent; font-size: 11px; font-weight: 700; }
+.view-button:hover { color: #f2f5f8; background: #273342; }
+.view-button.active { color: #a5f0dc; background: #183b37; }
+.page-view { width: 100%; max-width: 930px; margin: 0 auto; }
+.page-view[hidden] { display: none !important; }
+.import-panel { min-height: 540px; }
+.import-panel textarea { min-height: 340px; }
+
+@media (max-width: 760px) {
+  .top-actions { gap: 7px; }
+  .view-switcher { gap: 2px; padding: 3px; }
+  .view-button { padding: 7px 8px; font-size: 10px; }
+  .import-panel { min-height: 0; }
+  .import-panel textarea { min-height: 250px; }
+}

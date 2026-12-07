@@ -52,6 +52,9 @@
     studyControls: document.querySelector('#studyControls'),
     keyboardNote: document.querySelector('#keyboardNote'),
     studyPanel: document.querySelector('.study-panel'),
+    createPage: document.querySelector('#createPage'),
+    studyPage: document.querySelector('#studyPage'),
+    viewButtons: [...document.querySelectorAll('.view-button')],
   };
 
   const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -61,6 +64,7 @@
   let activeDeckId = decks[0].id;
   let cardIndex = 0;
   let mode = 'all';
+  let page = 'study';
   let isFlipped = false;
   let quizQuestions = [];
   let quizIndex = 0;
@@ -125,6 +129,15 @@
     els.cardCount.textContent = `${deck.cards.length} ${deck.cards.length === 1 ? 'card' : 'cards'}`;
     els.deckUpdated.textContent = deck.cards.length ? `Updated ${new Date(deck.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Ready when you are';
     els.reviewCount.textContent = deck.cards.filter((card) => card.status === 'again').length;
+    els.createPage.hidden = page !== 'create';
+    els.studyPage.hidden = page !== 'study';
+    els.exportButton.hidden = page !== 'study';
+    els.viewButtons.forEach((button) => {
+      const selected = button.dataset.view === page;
+      button.classList.toggle('active', selected);
+      if (selected) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
     renderDeckList();
     const quizMode = mode === 'quiz';
     els.quizArea.hidden = !quizMode;
@@ -157,7 +170,7 @@
       const count = document.createElement('span'); count.className = 'deck-item-count'; count.textContent = deck.cards.length;
       button.append(icon, name, count);
       button.addEventListener('click', () => {
-        activeDeckId = deck.id; cardIndex = 0; mode = 'all'; isFlipped = false; render();
+        activeDeckId = deck.id; cardIndex = 0; mode = 'all'; page = 'study'; isFlipped = false; render();
       });
       els.deckList.append(button);
     });
@@ -456,7 +469,7 @@
     deck.updatedAt = Date.now();
     save();
     cardIndex = Math.max(0, deck.cards.length - result.cards.length);
-    mode = 'all'; isFlipped = false;
+    mode = 'all'; page = 'study'; isFlipped = false;
     const skipped = result.errors.length;
     setStatus(`${result.cards.length} ${result.cards.length === 1 ? 'card' : 'cards'} added${skipped ? ` · skipped ${skipped} line${skipped === 1 ? '' : 's'} without a complete pair` : ''}.`);
     render();
@@ -465,7 +478,7 @@
 
   function addDeck() {
     const deck = blankDeck(`Study set ${decks.length + 1}`);
-    decks.unshift(deck); activeDeckId = deck.id; cardIndex = 0; mode = 'all'; isFlipped = false;
+    decks.unshift(deck); activeDeckId = deck.id; cardIndex = 0; mode = 'all'; page = 'create'; isFlipped = false;
     save(); render(); els.scriptInput.value = ''; setStatus('Paste cards for your new set.');
     els.deckTitle.focus(); els.deckTitle.select();
   }
@@ -493,6 +506,10 @@
   }
 
   els.importButton.addEventListener('click', importCards);
+  els.viewButtons.forEach((button) => button.addEventListener('click', () => {
+    page = button.dataset.view;
+    render();
+  }));
   els.newDeckButton.addEventListener('click', addDeck);
   els.deleteDeckButton.addEventListener('click', deleteDeck);
   els.exportButton.addEventListener('click', exportDeck);

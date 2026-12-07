@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f6f5f1" />
+    <meta name="theme-color" content="#101419" />
     <title>Recall — Flashcards</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,6 +33,10 @@
         <header class="topbar">
           <div class="breadcrumb"><span>Library</span><span class="crumb-slash">/</span><strong id="topDeckName">Getting started</strong></div>
           <div class="top-actions">
+            <nav class="view-switcher" aria-label="Study set pages">
+              <button class="view-button active" id="studyViewButton" data-view="study" aria-current="page">Study</button>
+              <button class="view-button" id="createViewButton" data-view="create">Bring in notes</button>
+            </nav>
             <button class="icon-button" id="exportButton" title="Export this set" aria-label="Export this set">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></svg>
             </button>
@@ -47,7 +51,7 @@
               <h1>Make it <em>stick.</em></h1>
               <p class="welcome-copy">Paste your notes. Turn them into a study session.</p>
             </div>
-            <div class="date-chip"><span class="date-icon">✳</span><span id="todayLabel">A little progress adds up</span></div>
+            <div class="date-chip"><span id="todayLabel">A little progress adds up</span></div>
           </section>
 
           <section class="deck-heading">
@@ -64,8 +68,7 @@
             </div>
           </section>
 
-          <div class="workspace-grid">
-            <section class="import-panel panel">
+          <section class="import-panel panel page-view" id="createPage" hidden>
               <div class="panel-heading">
                 <div class="step-number">01</div>
                 <div><h2>Bring in your notes</h2><p>Paste a script or a set of terms and definitions.</p></div>
@@ -75,9 +78,9 @@
               <div class="format-hint"><span class="hint-icon">i</span><span>One card per line. Separate front and back with a tab, <code>|</code>, or <code>::</code>. Also accepts Q: / A: pairs.</span></div>
               <div class="import-footer"><span id="parseStatus">Your pasted text stays on this device.</span><button class="primary-button" id="importButton">Create cards <span aria-hidden="true">↗</span></button></div>
               <div class="example-toggle" id="examplePreview" hidden></div>
-            </section>
+          </section>
 
-            <section class="study-panel panel">
+          <section class="study-panel panel page-view" id="studyPage">
               <div class="panel-heading study-heading">
                 <div class="step-number">02</div>
                 <div><h2>Study your set</h2><p>One card at a time. At your pace.</p></div>
@@ -117,8 +120,7 @@
                 <button class="round-button next-button" id="nextButton" aria-label="Next card" title="Next card">→</button>
               </div>
               <div class="keyboard-note" id="keyboardNote"><span class="keycap">←</span><span class="keycap">→</span> move <span class="keycap space-key">space</span> flip <span class="keycap">1</span> review <span class="keycap">2</span> know it</div>
-            </section>
-          </div>
+          </section>
 
           <footer class="page-footer"><span>Built for your next “oh, I know this.”</span><span>RECALL <span class="footer-period">•</span> STUDY YOUR WAY</span></footer>
         </div>
