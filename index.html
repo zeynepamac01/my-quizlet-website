@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f5f1" />
+    <title>Recall — Flashcards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Recall home">
+          <span class="brand-mark"><span></span><span></span></span>
+          <span>recall<span class="brand-period">.</span></span>
+        </a>
+
+        <button class="new-deck" id="newDeckButton"><span class="plus">+</span> New study set</button>
+
+        <div class="side-label">YOUR LIBRARY</div>
+        <nav class="deck-list" id="deckList" aria-label="Your study sets"></nav>
+
+        <div class="sidebar-bottom">
+          <div class="local-note"><span class="local-dot"></span><span>Saved on this device</span></div>
+          <div class="sidebar-caption">Private by default. Your sets stay in this browser.</div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Library</span><span class="crumb-slash">/</span><strong id="topDeckName">Getting started</strong></div>
+          <div class="top-actions">
+            <button class="icon-button" id="exportButton" title="Export this set" aria-label="Export this set">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></svg>
+            </button>
+            <button class="avatar" title="Local study space">Z</button>
+          </div>
+        </header>
+
+        <div class="content-wrap">
+          <section class="welcome-row">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> YOUR STUDY SPACE</div>
+              <h1>Make it <em>stick.</em></h1>
+              <p class="welcome-copy">Paste your notes. Turn them into a study session.</p>
+            </div>
+            <div class="date-chip"><span class="date-icon">✳</span><span id="todayLabel">A little progress adds up</span></div>
+          </section>
+
+          <section class="deck-heading">
+            <div class="deck-title-block">
+              <div class="deck-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="13" height="15" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12M8 10h5M8 14h5"/></svg></div>
+              <div class="deck-title-text">
+                <input id="deckTitle" class="deck-title-input" value="Getting started" aria-label="Study set title" />
+                <div class="deck-meta"><span id="cardCount">0 cards</span><span class="meta-dot"></span><span id="deckUpdated">Ready when you are</span></div>
+              </div>
+            </div>
+            <div class="deck-actions">
+              <button class="quiet-button" id="renameDeckButton">Rename</button>
+              <button class="quiet-button danger-button" id="deleteDeckButton">Delete set</button>
+            </div>
+          </section>
+
+          <div class="workspace-grid">
+            <section class="import-panel panel">
+              <div class="panel-heading">
+                <div class="step-number">01</div>
+                <div><h2>Bring in your notes</h2><p>Paste a script or a set of terms and definitions.</p></div>
+              </div>
+              <div class="field-label-row"><label for="scriptInput">PASTE YOUR SCRIPT</label><button class="text-button" id="loadExampleButton">Try an example</button></div>
+              <textarea id="scriptInput" spellcheck="false" placeholder="Paste tab-separated cards here…&#10;&#10;Question one<TAB>Answer one&#10;Question two<TAB>Answer two"></textarea>
+              <div class="format-hint"><span class="hint-icon">i</span><span>One card per line. Separate front and back with a tab, <code>|</code>, or <code>::</code>. Also accepts Q: / A: pairs.</span></div>
+              <div class="import-footer"><span id="parseStatus">Your pasted text stays on this device.</span><button class="primary-button" id="importButton">Create cards <span aria-hidden="true">↗</span></button></div>
+              <div class="example-toggle" id="examplePreview" hidden></div>
+            </section>
+
+            <section class="study-panel panel">
+              <div class="panel-heading study-heading">
+                <div class="step-number">02</div>
+                <div><h2>Study your set</h2><p>One card at a time. At your pace.</p></div>
+              </div>
+              <div class="study-tabs" role="tablist" aria-label="Study mode">
+                <button class="study-tab active" data-mode="all" role="tab" aria-selected="true">All cards</button>
+                <button class="study-tab" data-mode="review" role="tab" aria-selected="false">Review again <span class="review-count" id="reviewCount">0</span></button>
+                <button class="study-tab quiz-tab" data-mode="quiz" role="tab" aria-selected="false">Quiz</button>
+              </div>
+              <section class="quiz-area" id="quizArea" aria-live="polite" hidden>
+                <div class="quiz-topline"><span id="quizProgress">QUESTION 1</span><span id="quizScore">0 correct</span></div>
+                <div class="quiz-question" id="quizQuestion"></div>
+                <div class="quiz-options" id="quizOptions"></div>
+                <div class="quiz-feedback" id="quizFeedback" hidden></div>
+                <div class="quiz-actions">
+                  <button class="primary-button" id="checkAnswerButton">Check answer</button>
+                  <button class="primary-button" id="quizNextButton" hidden>Next question <span aria-hidden="true">→</span></button>
+                  <button class="quiet-button" id="retakeQuizButton" hidden>Retake quiz</button>
+                </div>
+              </section>
+              <div class="card-stage" id="cardStage">
+                <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Flashcard. Select to reveal the answer">
+                  <div class="card-topline"><span id="cardSideLabel">FRONT</span><span id="cardPosition">0 / 0</span></div>
+                  <div class="card-content" id="cardContent">Your first card is waiting.</div>
+                  <div class="card-bottomline"><span id="flipHint">Click card or press space to flip</span><span class="flip-glyph">⤾</span></div>
+                </div>
+                <div class="empty-state" id="emptyState" hidden>
+                  <div class="empty-illustration"><span></span><span></span></div>
+                  <h3>No cards yet</h3><p>Paste your script on the left to build your first study set.</p>
+                </div>
+              </div>
+              <div class="progress-row" id="progressRow"><div class="progress-track"><span id="progressBar"></span></div><span id="progressLabel">Ready to begin</span></div>
+              <div class="study-controls" id="studyControls">
+                <button class="round-button" id="previousButton" aria-label="Previous card" title="Previous card">←</button>
+                <button class="review-button" id="reviewButton"><span>↻</span> Review again <kbd>1</kbd></button>
+                <button class="know-button" id="knowButton">Know it <kbd>2</kbd></button>
+                <button class="round-button next-button" id="nextButton" aria-label="Next card" title="Next card">→</button>
+              </div>
+              <div class="keyboard-note" id="keyboardNote"><span class="keycap">←</span><span class="keycap">→</span> move <span class="keycap space-key">space</span> flip <span class="keycap">1</span> review <span class="keycap">2</span> know it</div>
+            </section>
+          </div>
+
+          <footer class="page-footer"><span>Built for your next “oh, I know this.”</span><span>RECALL <span class="footer-period">•</span> STUDY YOUR WAY</span></footer>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <input id="fileInput" type="file" accept=".txt,.tsv,.csv,text/plain,text/tab-separated-values,text/csv" hidden />
+    <script src="app.js"></script>
+  </body>
+</html>
