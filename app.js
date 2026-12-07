@@ -37,9 +37,7 @@
     progressBar: document.querySelector('#progressBar'),
     progressLabel: document.querySelector('#progressLabel'),
     toast: document.querySelector('#toast'),
-    todayLabel: document.querySelector('#todayLabel'),
     tabs: [...document.querySelectorAll('.study-tab')],
-    quizArea: document.querySelector('#quizArea'),
     quizQuestion: document.querySelector('#quizQuestion'),
     quizOptions: document.querySelector('#quizOptions'),
     quizProgress: document.querySelector('#quizProgress'),
@@ -51,9 +49,9 @@
     progressRow: document.querySelector('#progressRow'),
     studyControls: document.querySelector('#studyControls'),
     keyboardNote: document.querySelector('#keyboardNote'),
-    studyPanel: document.querySelector('.study-panel'),
     createPage: document.querySelector('#createPage'),
     studyPage: document.querySelector('#studyPage'),
+    quizPage: document.querySelector('#quizPage'),
     viewButtons: [...document.querySelectorAll('.view-button')],
   };
 
@@ -64,7 +62,7 @@
   let activeDeckId = decks[0].id;
   let cardIndex = 0;
   let mode = 'all';
-  let page = 'study';
+  let page = decks.some((deck) => deck.cards.length) ? 'flashcards' : 'create';
   let isFlipped = false;
   let quizQuestions = [];
   let quizIndex = 0;
@@ -130,8 +128,9 @@
     els.deckUpdated.textContent = deck.cards.length ? `Updated ${new Date(deck.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Ready when you are';
     els.reviewCount.textContent = deck.cards.filter((card) => card.status === 'again').length;
     els.createPage.hidden = page !== 'create';
-    els.studyPage.hidden = page !== 'study';
-    els.exportButton.hidden = page !== 'study';
+    els.studyPage.hidden = page !== 'flashcards';
+    els.quizPage.hidden = page !== 'quiz';
+    els.exportButton.hidden = page !== 'flashcards';
     els.viewButtons.forEach((button) => {
       const selected = button.dataset.view === page;
       button.classList.toggle('active', selected);
@@ -139,15 +138,8 @@
       else button.removeAttribute('aria-current');
     });
     renderDeckList();
-    const quizMode = mode === 'quiz';
-    els.quizArea.hidden = !quizMode;
-    els.cardStage.hidden = quizMode;
-    els.progressRow.hidden = quizMode;
-    els.studyControls.hidden = quizMode;
-    els.keyboardNote.hidden = quizMode;
-    els.studyPanel.classList.toggle('quiz-mode', quizMode);
-    if (quizMode) renderQuiz();
-    else renderCard();
+    if (page === 'quiz') renderQuiz();
+    else if (page === 'flashcards') renderCard();
     updateTabs();
   }
 
@@ -170,7 +162,7 @@
       const count = document.createElement('span'); count.className = 'deck-item-count'; count.textContent = deck.cards.length;
       button.append(icon, name, count);
       button.addEventListener('click', () => {
-        activeDeckId = deck.id; cardIndex = 0; mode = 'all'; page = 'study'; isFlipped = false; render();
+        activeDeckId = deck.id; cardIndex = 0; mode = 'all'; page = deck.cards.length ? 'flashcards' : 'create'; isFlipped = false; render();
       });
       els.deckList.append(button);
     });
@@ -237,7 +229,7 @@
   }
 
   function startQuiz() {
-    mode = 'quiz';
+    page = 'quiz';
     quizQuestions = shuffle(activeDeck().cards.map((card) => card.id));
     quizIndex = 0; quizScore = 0; quizResolved = false; quizFinished = false;
     quizWasCorrect = false;
@@ -368,7 +360,7 @@
   }
 
   function move(delta) {
-    if (mode === 'quiz') return;
+    if (page !== 'flashcards') return;
     const cards = currentCards();
     if (!cards.length) return;
     cardIndex = (cardIndex + delta + cards.length) % cards.length;
@@ -377,14 +369,14 @@
   }
 
   function flip() {
-    if (mode === 'quiz') return;
+    if (page !== 'flashcards') return;
     if (!currentCards().length) return;
     isFlipped = !isFlipped;
     renderCard();
   }
 
   function rate(status) {
-    if (mode === 'quiz') return;
+    if (page !== 'flashcards') return;
     const cards = currentCards();
     if (!cards.length) return;
     const current = cards[cardIndex];
@@ -469,7 +461,9 @@
     deck.updatedAt = Date.now();
     save();
     cardIndex = Math.max(0, deck.cards.length - result.cards.length);
-    mode = 'all'; page = 'study'; isFlipped = false;
+    mode = 'all'; page = 'flashcards'; isFlipped = false;
+    els.scriptInput.value = '';
+    els.examplePreview.hidden = true;
     const skipped = result.errors.length;
     setStatus(`${result.cards.length} ${result.cards.length === 1 ? 'card' : 'cards'} added${skipped ? ` · skipped ${skipped} line${skipped === 1 ? '' : 's'} without a complete pair` : ''}.`);
     render();
@@ -489,7 +483,7 @@
     if (!window.confirm(`Delete “${deck.title}” and its ${deck.cards.length} cards?`)) return;
     decks = decks.filter((item) => item.id !== deck.id);
     if (!decks.length) decks = [blankDeck('My first set')];
-    activeDeckId = decks[0].id; cardIndex = 0; mode = 'all'; isFlipped = false;
+    activeDeckId = decks[0].id; cardIndex = 0; mode = 'all'; page = decks[0].cards.length ? 'flashcards' : 'create'; isFlipped = false;
     save(); render(); showToast('Study set deleted.');
   }
 
@@ -507,7 +501,9 @@
 
   els.importButton.addEventListener('click', importCards);
   els.viewButtons.forEach((button) => button.addEventListener('click', () => {
+    if (button.dataset.view === 'quiz') { startQuiz(); return; }
     page = button.dataset.view;
+    if (page === 'flashcards') { mode = 'all'; cardIndex = 0; isFlipped = false; }
     render();
   }));
   els.newDeckButton.addEventListener('click', addDeck);
@@ -522,7 +518,6 @@
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); flip(); }
   });
   els.tabs.forEach((tab) => tab.addEventListener('click', () => {
-    if (tab.dataset.mode === 'quiz') { startQuiz(); return; }
     mode = tab.dataset.mode; cardIndex = 0; isFlipped = false; render();
   }));
   els.checkAnswerButton.addEventListener('click', checkQuizAnswer);
@@ -557,7 +552,5 @@
     else if (event.key === '2') rate('know');
   });
 
-  const today = new Date();
-  els.todayLabel.textContent = today.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
   render();
 })();

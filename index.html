@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101419" />
-    <title>Mossy — Your Study Nook</title>
+    <meta name="theme-color" content="#11151a" />
+    <title>Study Deck</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -13,9 +13,9 @@
   <body>
     <div class="app-shell">
       <aside class="sidebar">
-        <a class="brand" href="#" aria-label="Mossy home">
+        <a class="brand" href="#" aria-label="Study Deck home">
           <span class="brand-mark"><span></span><span></span></span>
-          <span>Mossy</span>
+          <span>Study Deck</span>
         </a>
 
         <button class="new-deck" id="newDeckButton"><span class="plus">+</span> New study set</button>
@@ -34,27 +34,22 @@
           <div class="breadcrumb"><span>Library</span><span class="crumb-slash">/</span><strong id="topDeckName">Getting started</strong></div>
           <div class="top-actions">
             <nav class="view-switcher" aria-label="Study set pages">
-              <button class="view-button active" id="studyViewButton" data-view="study" aria-current="page">Study</button>
               <button class="view-button" id="createViewButton" data-view="create">Bring in notes</button>
+              <button class="view-button" id="flashcardsViewButton" data-view="flashcards">Flashcards</button>
+              <button class="view-button" id="quizViewButton" data-view="quiz">Quiz</button>
             </nav>
             <button class="icon-button" id="exportButton" title="Export this set" aria-label="Export this set">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></svg>
             </button>
-            <button class="avatar" title="Local study space">Z</button>
           </div>
         </header>
 
         <div class="content-wrap">
           <section class="welcome-row">
             <div>
-              <div class="eyebrow"><span class="eyebrow-line"></span> YOUR STUDY SPACE</div>
-              <h1>A little nook to <em>learn.</em></h1>
-              <p class="welcome-copy">Settle in, take it one card at a time.</p>
+              <h1>Your study space</h1>
+              <p class="welcome-copy">Create a set, then choose flashcards or a quiz.</p>
             </div>
-            <figure class="welcome-art">
-              <img src="assets/mossy-mascot.png" alt="Mossy the bear holding a flashcard and a little bundle of flowers" />
-              <figcaption id="todayLabel">A little progress adds up</figcaption>
-            </figure>
           </section>
 
           <section class="deck-heading">
@@ -83,7 +78,7 @@
               <div class="example-toggle" id="examplePreview" hidden></div>
           </section>
 
-          <section class="study-panel panel page-view" id="studyPage">
+          <section class="study-panel panel page-view" id="studyPage" hidden>
               <div class="panel-heading study-heading">
                 <div class="step-number">02</div>
                 <div><h2>Study your set</h2><p>One card at a time. At your pace.</p></div>
@@ -91,19 +86,7 @@
               <div class="study-tabs" role="tablist" aria-label="Study mode">
                 <button class="study-tab active" data-mode="all" role="tab" aria-selected="true">All cards</button>
                 <button class="study-tab" data-mode="review" role="tab" aria-selected="false">Review again <span class="review-count" id="reviewCount">0</span></button>
-                <button class="study-tab quiz-tab" data-mode="quiz" role="tab" aria-selected="false">Quiz</button>
               </div>
-              <section class="quiz-area" id="quizArea" aria-live="polite" hidden>
-                <div class="quiz-topline"><span id="quizProgress">QUESTION 1</span><span id="quizScore">0 correct</span></div>
-                <div class="quiz-question" id="quizQuestion"></div>
-                <div class="quiz-options" id="quizOptions"></div>
-                <div class="quiz-feedback" id="quizFeedback" hidden></div>
-                <div class="quiz-actions">
-                  <button class="primary-button" id="checkAnswerButton">Check answer</button>
-                  <button class="primary-button" id="quizNextButton" hidden>Next question <span aria-hidden="true">→</span></button>
-                  <button class="quiet-button" id="retakeQuizButton" hidden>Retake quiz</button>
-                </div>
-              </section>
               <div class="card-stage" id="cardStage">
                 <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Flashcard. Select to reveal the answer">
                   <div class="card-topline"><span id="cardSideLabel">FRONT</span><span id="cardPosition">0 / 0</span></div>
@@ -112,7 +95,7 @@
                 </div>
                 <div class="empty-state" id="emptyState" hidden>
                   <div class="empty-illustration"><span></span><span></span></div>
-                  <h3>No cards yet</h3><p>Paste your script on the left to build your first study set.</p>
+                  <h3>No cards yet</h3><p>Bring in notes to build your first study set.</p>
                 </div>
               </div>
               <div class="progress-row" id="progressRow"><div class="progress-track"><span id="progressBar"></span></div><span id="progressLabel">Ready to begin</span></div>
@@ -125,7 +108,25 @@
               <div class="keyboard-note" id="keyboardNote"><span class="keycap">←</span><span class="keycap">→</span> move <span class="keycap space-key">space</span> flip <span class="keycap">1</span> review <span class="keycap">2</span> know it</div>
           </section>
 
-          <footer class="page-footer"><span>There’s no rush. You’re learning.</span><span>MOSSY STUDY NOOK</span></footer>
+          <section class="quiz-page panel page-view" id="quizPage" hidden aria-live="polite">
+            <div class="panel-heading">
+              <div class="step-number">QUIZ</div>
+              <div><h2>Quiz</h2><p>Answer questions from this study set.</p></div>
+            </div>
+            <section class="quiz-area" id="quizArea">
+              <div class="quiz-topline"><span id="quizProgress">QUESTION 1</span><span id="quizScore">0 correct</span></div>
+              <div class="quiz-question" id="quizQuestion"></div>
+              <div class="quiz-options" id="quizOptions"></div>
+              <div class="quiz-feedback" id="quizFeedback" hidden></div>
+              <div class="quiz-actions">
+                <button class="primary-button" id="checkAnswerButton">Check answer</button>
+                <button class="primary-button" id="quizNextButton" hidden>Next question <span aria-hidden="true">→</span></button>
+                <button class="quiet-button" id="retakeQuizButton" hidden>Retake quiz</button>
+              </div>
+            </section>
+          </section>
+
+          <footer class="page-footer"><span>Study sets are saved in this browser.</span><span>STUDY DECK</span></footer>
         </div>
       </main>
     </div>
