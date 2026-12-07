@@ -1,6 +1,6 @@
-# Recall Flashcards
+# Mossy — Your Study Nook
 
-A small, local flashcard study app inspired by the study flow in the Quenti example. It runs in a browser and does not require an account, server, package install, or database.
+A small, local flashcard study nook. It runs in a browser and does not require an account, server, package install, or database.
 
 The app uses a high-contrast dark theme. **Study** and **Bring in notes** are separate views; use the buttons in the top bar to switch between them.
 
